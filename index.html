@@ -121,7 +121,7 @@
     document.getElementById('uploadBtn').disabled = !(pdfFile && csvFile);
   }
 
-  // Helper functions from the Apps Script logic
+  // Helper functions
   function parseCSVRow(text, delimiter) {
     let row = [], inQuotes = false, val = '';
     for (let char of text) {
@@ -141,7 +141,7 @@
     return (parseInt(h) * 60) + parseInt(m) + (parseInt(s) / 60);
   }
 
-  // Step 1: Extract PDF
+  // Extract PDF
   async function extractPDF(file) {
     const buffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({data: buffer}).promise;
@@ -229,6 +229,9 @@
             if (!isPresent) globalResults.push({ ...student, status: 'Absent', time: 0 });
             else if (timeLogged < minTime) globalResults.push({ ...student, status: 'Partial', time: Math.round(timeLogged) });
           });
+
+          // Sort Results by Student Number (Lowest to Highest)
+          globalResults.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
 
           // Render Results
           if (globalResults.length === 0) {
